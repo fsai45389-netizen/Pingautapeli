@@ -1,4 +1,93 @@
 
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pingautapeli</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Tambua ujumbe wa utapeli kabla ya kutoa pesa au taarifa zako.">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      padding: 15px;
+      display: flex;
+      justify-content: center;
+      margin: 0;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .box {
+      background: white;
+      max-width: 430px;
+      width: 100%;
+      border-radius: 20px;
+      padding: 0 20px 20px;
+      text-align: center;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      box-sizing: border-box;
+    }
+
+    h1 {
+      background: linear-gradient(135deg,#2563eb,#7c3aed);
+      color: white;
+      font-size: 24px;
+      margin: 0 -20px 15px;
+      padding: 22px 10px;
+    }
+
+    select, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      margin: 8px 0;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+
+    textarea { height: 90px; }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 5px 0;
+    }
+
+    #angaliaBtn { background: #2563eb; color: white; }
+    #fundishaBtn { background: #16a34a; color: white; }
+
+    #matokeo {
+      padding: 16px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    #trainStatus {
+      background: #fef9c3;
+      padding: 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      display: inline-block;
+    }
+  </style>
+</head>
+  
 <body>
   <h1>🧠 AI DETECT FRAUD V5</h1>
   <p>Model imejifunza kutoka kwa kampuni 12</p>
