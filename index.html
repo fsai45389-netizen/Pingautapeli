@@ -13,7 +13,19 @@
 <link rel="icon" href="./icon.png">
 
 <style>
-* { box-sizing: border-box; }
+* { box-sizing: border-box; }<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js")
+      .then(function () {
+        console.log("Pingautapeli PWA imeanza vizuri");
+      })
+      .catch(function (error) {
+        console.error("PWA error:", error);
+      });
+  });
+}
+</script>
 
 body {
   font-family: Arial, sans-serif;
