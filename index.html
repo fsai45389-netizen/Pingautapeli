@@ -1,7 +1,11 @@
 
 <!DOCTYPE html>
 <html lang="sw">
-<head><link rel="manifest" href="./manifest.json">
+<head><<link rel="icon" type="image/png"
+href="./pingautapeli-icon-192(1).png">
+
+<link rel="apple-touch-icon"
+href="./pingautapeli-icon-192(1).png">="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0f172a">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta charset="UTF-8">
@@ -20,8 +24,6 @@ if ("serviceWorker" in navigator) {
       .then(function () {
         console.log("Pingautapeli PWA imeanza vizuri");
       })
-      .catch(function (error) {
-        console.error("PWA error:", error);
       });
   });
 }
