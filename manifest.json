@@ -1,0 +1,23 @@
+{
+  "name": "Pingautapeli",
+  "short_name": "Pingautapeli",
+  "description": "Mfumo wa kuchunguza ujumbe wa utapeli.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "sw",
+  "icons": [
+    {
+      "src": "./pingautapeli-icon-192(1).png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./pingautapeli-icon-512(1).png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
