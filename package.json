@@ -1,0 +1,17 @@
+
+{
+  "name": "pingautapeli",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:web": "mkdir -p dist && cp index.html manifest.json sw.js dist/ && cp 'pingautapeli-icon-192(1).png' 'pingautapeli-icon-512(1).png' dist/",
+    "android:sync": "npm run build:web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
