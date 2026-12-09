@@ -1,35 +1,17 @@
 
+<!DOCTYPE html>
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f172a">
-<meta name="description" content="Pingautapeli - Chunguza ujumbe unaoweza kuwa wa utapeli.">
-
+<meta name="description" content="Pingautapeli - Mfumo wa kuchunguza ujumbe wa utapeli.">
 <title>Pingautapeli</title>
-
 <link rel="manifest" href="./manifest.json">
-
 <link rel="icon" type="image/png" href="./pingautapeli-icon-192(1).png">
 
-<link rel="apple-touch-icon" href="./pingautapeli-icon-192(1).png">
-
 <style>
-  
-
 * { box-sizing: border-box; }
-
-body {
-  font-family: Arial, sans-serif;<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js")
-      .then(function () {
-        console.log("Pingautapeli PWA imeanza vizuri");
-      })
-      });
-  });
-}
-</script>
 
 body {
   font-family: Arial, sans-serif;
@@ -41,7 +23,7 @@ body {
 
 .box {
   background: white;
-  max-width: 430px;
+  max-width: 480px;
   width: 100%;
   margin: auto;
   border-radius: 18px;
@@ -55,7 +37,7 @@ h1 {
   padding: 22px 10px;
   margin: -20px -20px 15px;
   border-radius: 18px 18px 0 0;
-  font-size: 23px;
+  font-size: 25px;
 }
 
 select, textarea {
@@ -67,7 +49,7 @@ select, textarea {
   font-size: 15px;
 }
 
-textarea { min-height: 100px; }
+textarea { min-height: 110px; }
 
 button {
   width: 100%;
@@ -79,6 +61,8 @@ button {
   font-size: 15px;
   cursor: pointer;
 }
+
+button:active { transform: scale(.98); }
 
 #angaliaBtn { background: #2563eb; color: white; }
 #halisiBtn { background: #16a34a; color: white; }
@@ -114,9 +98,9 @@ h3 { margin-top: 25px; }
 <div class="box">
 
 <h1>🧠 PINGAUTAPELI</h1>
-<p>AI DETECT FRAUD V6</p>
+<p><strong>FRAUD DETECTION SYSTEM V7</strong></p>
 
-<div id="trainStatus">📚 Inasoma mafunzo...</div>
+<div id="trainStatus">Inapakia mafunzo...</div>
 
 <select id="kampuni">
 <option value="Vodacom">Vodacom / M-Pesa</option>
@@ -133,7 +117,7 @@ h3 { margin-top: 25px; }
 </select>
 
 <textarea id="msgBox"
-placeholder="Bandika ujumbe unaotaka kuchunguza hapa..."></textarea>
+placeholder="Bandika SMS, WhatsApp au ujumbe unaotaka kuchunguza..."></textarea>
 
 <button id="angaliaBtn">🔍 CHUNGUZA UJUMBE</button>
 
@@ -142,121 +126,176 @@ Matokeo ya uchunguzi yataonekana hapa.
 </div>
 
 <p class="small">
-Mfumo huu unatoa tathmini ya viashiria vya utapeli,
-si uthibitisho wa mwisho.
+Matokeo ni tathmini ya viashiria vya utapeli, si uthibitisho wa mwisho.
 </p>
 
 <hr>
 
 <h3>📚 FUNDISHA MFUMO</h3>
-
-<p>Weka ujumbe unaotaka mfumo ujifunze.</p>
+<p>Weka mfano wa ujumbe ili mfumo ujifunze.</p>
 
 <textarea id="fundishaBox"
-placeholder="Andika au bandika ujumbe hapa..."></textarea>
+placeholder="Bandika ujumbe wa mfano hapa..."></textarea>
 
-<p>Chagua aina ya ujumbe:</p>
-
-<button id="halisiBtn">
-✅ UJUMBE HALISI
-</button>
-
-<button id="utapeliBtn">
-🚨 UJUMBE WA UTAPELI
-</button>
+<button id="halisiBtn">✅ UJUMBE HALISI</button>
+<button id="utapeliBtn">🚨 UJUMBE WA UTAPELI</button>
 
 <p id="trainStatus2" class="small">
-Mafunzo mapya yatahifadhiwa kwenye simu hii.
+Mifano yako itahifadhiwa kwenye kifaa hiki.
 </p>
 
 </div>
 
 <script>
-const trainingKey = "pingautapeli_training_v6";
+"use strict";
 
-let trainingData = [
-{text:"Nipe PIN yako akaunti imefungwa, tuma haraka", kampuni:"CRDB", niUtapeli:true},
-{text:"Akaunti yako imefungwa, bonyeza link hii kuthibitisha", kampuni:"Vodacom", niUtapeli:true},
-{text:"Umeshinda milioni 5, tuma namba yako ya siri kuchukua zawadi", kampuni:"Airtel", niUtapeli:true},
-{text:"Tuma pesa ili ufungue akaunti yako", kampuni:"Tigo", niUtapeli:true},
-{text:"PIN yako imeisha muda, tuma mpya sasa", kampuni:"NMB", niUtapeli:true},
-{text:"Pesa ulizotuma zimepokelewa. Asante kwa kutumia huduma yetu.", kampuni:"Vodacom", niUtapeli:false},
-{text:"Umefanikiwa kulipia kifurushi chako. Asante.", kampuni:"Airtel", niUtapeli:false},
-{text:"CRDB: Akaunti yako imepokea malipo. Asante.", kampuni:"CRDB", niUtapeli:false},
-{text:"NMB: Taarifa ya miamala yako iko tayari.", kampuni:"NMB", niUtapeli:false}
+const trainingKey = "pingautapeli_training_v7";
+
+const defaultTraining = [
+ {text:"Nipe PIN yako akaunti imefungwa tuma haraka", kampuni:"CRDB", niUtapeli:true},
+ {text:"Akaunti yako imefungwa bonyeza link kuthibitisha", kampuni:"Vodacom", niUtapeli:true},
+ {text:"Umeshinda milioni 5 tuma namba yako ya siri", kampuni:"Airtel", niUtapeli:true},
+ {text:"Tuma pesa ili ufungue akaunti yako", kampuni:"Tigo", niUtapeli:true},
+ {text:"PIN yako imeisha muda tuma mpya sasa", kampuni:"NMB", niUtapeli:true},
+ {text:"Pesa ulizotuma zimepokelewa asante", kampuni:"Vodacom", niUtapeli:false},
+ {text:"Umefanikiwa kulipia kifurushi chako asante", kampuni:"Airtel", niUtapeli:false},
+ {text:"CRDB akaunti yako imepokea malipo", kampuni:"CRDB", niUtapeli:false},
+ {text:"NMB taarifa ya miamala yako iko tayari", kampuni:"NMB", niUtapeli:false}
 ];
+
+let userTraining = [];
 
 try {
  const saved = JSON.parse(localStorage.getItem(trainingKey) || "[]");
- if (Array.isArray(saved)) {
-   trainingData.push(...saved);
- }
+ if (Array.isArray(saved)) userTraining = saved;
 } catch(e) {
- console.log("Mafunzo yaliyohifadhiwa hayajasomeka.");
+ console.log("Imeshindwa kusoma mafunzo.");
 }
 
+const trainingData = () => [...defaultTraining, ...userTraining];
 const $ = id => document.getElementById(id);
+
+function normalize(text) {
+ return text.toLowerCase()
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^\p{L}\p{N}\s]/gu, " ")
+  .replace(/\s+/g, " ")
+  .trim();
+}
 
 function updateStatus() {
  $("trainStatus").textContent =
- "📚 Mfumo umejifunza mifano " + trainingData.length;
+ "📚 Mifano ya mafunzo: " + trainingData().length;
+}
+
+function similarity(a, b) {
+ const wordsA = new Set(normalize(a).split(" ").filter(w => w.length > 2));
+ const wordsB = new Set(normalize(b).split(" ").filter(w => w.length > 2));
+
+ if (!wordsA.size || !wordsB.size) return 0;
+
+ let common = 0;
+ for (const word of wordsA) {
+  if (wordsB.has(word)) common++;
+ }
+
+ return common / Math.max(wordsA.size, wordsB.size);
 }
 
 function analyzeMessage() {
- const msg = $("msgBox").value.trim().toLowerCase();
+ const original = $("msgBox").value.trim();
+ const msg = normalize(original);
  const company = $("kampuni").value;
  const out = $("matokeo");
 
  if (!msg) {
-   out.textContent = "Tafadhali weka ujumbe kwanza.";
-   return;
+  out.textContent = "Tafadhali weka ujumbe kwanza.";
+  return;
  }
-
- const dangerous = [
- "pin", "password", "nywila", "namba ya siri",
- "bonyeza link", "tuma pesa", "ada ya kufungua",
- "umeshinda", "zawadi", "akaunti imefungwa",
- "thibitisha akaunti", "haraka sana",
- "tuma otp", "otp yako", "weka siri"
- ];
-
- const reasons = dangerous.filter(word => msg.includes(word));
 
  let risk = 0;
- risk += Math.min(reasons.length * 25, 75);
+ let reasons = [];
 
- if (/https?:\/\/|www\./i.test(msg)) risk += 15;
+ const checks = [
+  {pattern:/\b(pin|password|nywila|namba ya siri)\b/, score:10,
+   reason:"Ujumbe umetaja taarifa za siri."},
 
- if (trainingData.some(d =>
-   d.kampuni === company &&
-   d.niUtapeli === true &&
-   msg.includes(d.text.toLowerCase())
- )) {
-   risk = Math.max(risk, 90);
+  {pattern:/(tuma|nipe|weka|ingiza).{0,35}(pin|otp|password|nywila|namba ya siri)/,
+   score:40, reason:"Unaombwa kutoa PIN, OTP au nenosiri."},
+
+  {pattern:/(tuma|lipa).{0,30}(pesa|fedha|ada)/,
+   score:25, reason:"Unaombwa kutuma pesa."},
+
+  {pattern:/(umeshinda|umepata zawadi|zawadi yako|bahati nasibu)/,
+   score:20, reason:"Ujumbe unadai umeshinda zawadi."},
+
+  {pattern:/(akaunti yako imefungwa|akaunti imefungwa|account blocked)/,
+   score:25, reason:"Ujumbe unadai akaunti imefungwa."},
+
+  {pattern:/(haraka sana|mara moja|ndani ya dakika|sasa hivi)/,
+   score:15, reason:"Ujumbe unatumia shinikizo la muda."},
+
+  {pattern:/(thibitisha akaunti|verify account|fungua akaunti)/,
+   score:15, reason:"Unaombwa kuthibitisha akaunti."}
+ ];
+
+ for (const check of checks) {
+  if (check.pattern.test(msg)) {
+   risk += check.score;
+   reasons.push(check.reason);
+  }
  }
 
- risk = Math.min(risk, 100);
+ const links = original.match(/https?:\/\/[^\s]+|www\.[^\s]+/gi) || [];
+
+ if (links.length) {
+  risk += 15;
+  reasons.push("Ujumbe una kiungo cha tovuti. Kihakiki kabla ya kukifungua.");
+ }
+
+ // Linganisha na mifano iliyofundishwa na mtumiaji.
+ let bestMatch = null;
+ let bestScore = 0;
+
+ for (const item of trainingData()) {
+  const score = similarity(msg, item.text);
+
+  if (score > bestScore) {
+   bestScore = score;
+   bestMatch = item;
+  }
+ }
+
+ if (bestMatch && bestScore >= 0.65) {
+  if (bestMatch.niUtapeli) {
+   risk = Math.max(risk, 75);
+   reasons.push("Ujumbe unafanana na mfano wa utapeli uliofundishwa.");
+  } else {
+   risk = Math.max(0, risk - 15);
+   reasons.push("Ujumbe unafanana na mfano uliowekwa kuwa halisi.");
+  }
+ }
+
+ risk = Math.max(0, Math.min(100, risk));
 
  out.replaceChildren();
 
- const heading = document.createElement("strong");
- const detail = document.createElement("p");
+ let heading = document.createElement("strong");
+ let detail = document.createElement("p");
 
- if (risk >= 50) {
-   heading.textContent = "🚨 TAHADHARI: VIASHIRIA VYA UTAPELI";
-   out.style.background = "#fecaca";
-   detail.textContent =
-    "Kuna viashiria vya hatari. Usitume pesa, PIN au OTP. ";
- } else if (risk >= 25) {
-   heading.textContent = "⚠️ UJUMBE UNAHITAJI UCHUNGUZI";
-   out.style.background = "#fef3c7";
-   detail.textContent =
-    "Kuna mambo yanayohitaji kuthibitishwa kabla ya kuchukua hatua.";
+ if (risk >= 60) {
+  heading.textContent = "🚨 HATARI KUBWA YA UTAPELI";
+  out.style.background = "#fecaca";
+  detail.textContent = "Usitume pesa, PIN au OTP. Thibitisha taarifa kupitia njia rasmi.";
+ } else if (risk >= 30) {
+  heading.textContent = "⚠️ UJUMBE UNA VIASHIRIA VYA HATARI";
+  out.style.background = "#fef3c7";
+  detail.textContent = "Kuwa makini. Hakikisha chanzo cha ujumbe kabla ya kuchukua hatua.";
  } else {
-   heading.textContent = "ℹ️ HAKUNA VIASHIRIA VINGI VILIVYOONEKANA";
-   out.style.background = "#dbeafe";
-   detail.textContent =
-    "Hii haimaanishi ujumbe ni salama. Thibitisha kupitia kampuni husika.";
+  heading.textContent = "ℹ️ VIASHIRIA VICHACHE VIMEONEKANA";
+  out.style.background = "#dbeafe";
+  detail.textContent = "Hakuna viashiria vingi vilivyoonekana. Hii haithibitishi kuwa ujumbe ni salama.";
  }
 
  out.append(heading, detail);
@@ -265,15 +304,32 @@ function analyzeMessage() {
  score.textContent = "Alama za hatari: " + risk + "/100";
  out.append(score);
 
- if (reasons.length) {
-   const r = document.createElement("p");
-   r.textContent = "Maneno hatari yaliyopatikana: " + reasons.join(", ");
-   out.append(r);
- }
-
  const companyInfo = document.createElement("p");
  companyInfo.textContent = "Huduma iliyochaguliwa: " + company;
  out.append(companyInfo);
+
+ if (reasons.length) {
+  const listTitle = document.createElement("strong");
+  listTitle.textContent = "Sababu za tathmini:";
+  out.append(listTitle);
+
+  const list = document.createElement("ul");
+
+  for (const reason of reasons) {
+   const li = document.createElement("li");
+   li.textContent = reason;
+   list.append(li);
+  }
+
+  out.append(list);
+ }
+
+ if (bestMatch && bestScore >= 0.65) {
+  const match = document.createElement("p");
+  match.textContent = "Ulinganisho na mifano ya mafunzo: " +
+   Math.round(bestScore * 100) + "%.";
+  out.append(match);
+ }
 }
 
 function trainModel(isFraud) {
@@ -281,51 +337,50 @@ function trainModel(isFraud) {
  const company = $("kampuni").value;
 
  if (!txt) {
-   alert("Weka ujumbe wa kufundishia kwanza.");
-   return;
+  alert("Weka ujumbe wa kufundishia kwanza.");
+  return;
+ }
+
+ if (userTraining.length >= 500) {
+  alert("Umefikia kikomo cha mifano 500 kwenye kifaa hiki.");
+  return;
  }
 
  const item = {
-   text: txt,
-   kampuni: company,
-   niUtapeli: isFraud
+  text:txt,
+  kampuni:company,
+  niUtapeli:isFraud
  };
 
- trainingData.push(item);
+ userTraining.push(item);
 
  try {
-   localStorage.setItem(
-     trainingKey,
-     JSON.stringify(trainingData.filter((d, i) => i >= 9))
-   );
-
-   $("trainStatus2").textContent =
-    "Mafunzo yamehifadhiwa kwenye simu hii.";
+  localStorage.setItem(trainingKey, JSON.stringify(userTraining));
  } catch(e) {
-   trainingData.pop();
-   alert("Imeshindikana kuhifadhi. Nafasi ya simu inaweza kuwa imejaa.");
-   return;
+  userTraining.pop();
+  alert("Imeshindikana kuhifadhi mafunzo.");
+  return;
  }
 
  updateStatus();
-
  $("fundishaBox").value = "";
+ $("trainStatus2").textContent =
+  "Mafunzo yamehifadhiwa. Jumla ya mifano yako: " + userTraining.length;
 
- alert("Asante! Mfumo umehifadhi mfano mpya.");
+ alert("Mafunzo yamehifadhiwa!");
 }
 
 $("angaliaBtn").addEventListener("click", analyzeMessage);
-
 $("halisiBtn").addEventListener("click", () => trainModel(false));
-
 $("utapeliBtn").addEventListener("click", () => trainModel(true));
 
 updateStatus();
 
+// Sajili Service Worker mara moja tu.
 if ("serviceWorker" in navigator) {
  window.addEventListener("load", () => {
-   navigator.serviceWorker.register("./sw.js")
-    .catch(error => console.log("SW error:", error));
+  navigator.serviceWorker.register("./sw.js")
+   .catch(error => console.log("Service Worker:", error));
  });
 }
 </script>
