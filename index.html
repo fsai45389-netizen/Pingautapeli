@@ -406,8 +406,59 @@ $("angaliaBtn").addEventListener("click", async () => {
   out.style.background = "#fecaca";
  }
 });
-$("halisiBtn").addEventListener("click", () => trainModel(false));
-$("utapeliBtn").addEventListener("click", () => trainModel(true));
+$("angaliaBtn").addEventListener("click", async () => {
+ const message = $("msgBox").value.trim();
+ const company = $("kampuni").value;
+ const out = $("matokeo");
+
+ if (!message) {
+  out.textContent = "Tafadhali weka ujumbe kwanza.";
+  return;
+ }
+
+ out.textContent = "🧠 AI inachunguza ujumbe wako...";
+
+ try {
+  const response = await fetch(
+   "https://pingautapeli-ai.fsai45389.workers.dev",
+   {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, company })
+   }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) throw new Error(data.error || "AI haijapatikana.");
+
+  // Kama Worker imerudisha result, ionyeshe
+  if (data.result) {
+    out.textContent = "🧠 MATOKEO YA AI:\n\n" + data.result;
+    out.style.background = "#dbeafe";
+    return;
+  }
+  // Kama imerudisha risk/score, itengeneze sentensi
+  if (data.score !== undefined) {
+    out.textContent = "🧠 MATOKEO YA AI:\n\nHatari: " + data.risk + " (" + data.score + "/100)\nSababu: " + (data.sababu || "") + "\nUshauri: " + (data.ushauri || "");
+    out.style.background = "#dbeafe";
+    return;
+  }
+  throw new Error("Jibu la AI halikueleweka.");
+
+ } catch (error) {
+  // AI ikishindwa, tumia mfumo wa zamani wa ndani - usiweke error
+  console.log("AI imeshindwa, natumia mfumo wa ndani:", error.message);
+  out.textContent = "⚠️ AI haikupatikana kwa sasa, natumia mfumo wa ndani...\n\n";
+  analyzeMessage();
+  // Ongeza ujumbe mdogo juu
+  const note = document.createElement("p");
+  note.textContent = "(Haya ni matokeo ya mfumo wa ndani, sio AI)";
+  note.style.fontSize = "12px";
+  out.prepend(note);
+ }
+});
+
 
 updateStatus();
 
