@@ -370,7 +370,42 @@ function trainModel(isFraud) {
  alert("Mafunzo yamehifadhiwa!");
 }
 
-$("angaliaBtn").addEventListener("click", analyzeMessage);
+$("angaliaBtn").addEventListener("click", async () => {
+ const message = $("msgBox").value.trim();
+ const company = $("kampuni").value;
+ const out = $("matokeo");
+
+ if (!message) {
+  out.textContent = "Tafadhali weka ujumbe kwanza.";
+  return;
+ }
+
+ out.textContent = "🧠 AI inachunguza ujumbe wako...";
+
+ try {
+  const response = await fetch(
+   "https://pingautapeli-ai.fsai45389.workers.dev",
+   {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, company })
+   }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+   throw new Error(data.error || "AI haijapatikana.");
+  }
+
+  out.textContent = "🧠 MATOKEO YA AI:\n\n" + data.result;
+  out.style.background = "#dbeafe";
+
+ } catch (error) {
+  out.textContent = "Imeshindikana kupata majibu ya AI: " + error.message;
+  out.style.background = "#fecaca";
+ }
+});
 $("halisiBtn").addEventListener("click", () => trainModel(false));
 $("utapeliBtn").addEventListener("click", () => trainModel(true));
 
