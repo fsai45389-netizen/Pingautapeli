@@ -21,6 +21,7 @@ button:active { transform: scale(.98); }
 #halisiBtn { background: #16a34a; color: white; }
 #utapeliBtn { background: #dc2626; color: white; }
 #matokeo { padding: 16px; border-radius: 10px; margin-top: 12px; background: #e2e8f0; text-align: left; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+#aiBox { padding: 16px; border-radius: 10px; margin-top: 12px; background: #dbeafe; text-align: left; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; display: none; }
 #trainStatus { background: #fef9c3; padding: 10px; border-radius: 10px; font-size: 13px; }
 h3 { margin-top: 25px; }
 .small { font-size: 12px; color: #64748b; }
@@ -46,6 +47,7 @@ h3 { margin-top: 25px; }
 </select>
 <textarea id="msgBox" placeholder="Bandika SMS, WhatsApp au ujumbe unaotaka kuchunguza..."></textarea>
 <button id="angaliaBtn">🔍 CHUNGUZA UJUMBE</button>
+<div id="aiBox"></div>
 <div id="matokeo">Matokeo ya uchunguzi yataonekana hapa.</div>
 <p class="small">Matokeo ni tathmini ya viashiria vya utapeli, si uthibitisho wa mwisho.</p>
 <hr>
@@ -58,6 +60,7 @@ h3 { margin-top: 25px; }
 </div>
 <script>
 "use strict";
+const WORKER_URL = "https://pingautapeli-ai.fsai45389.workers.dev";
 const trainingKey = "pingautapeli_training_v7";
 const defaultTraining = [
  {text:"Nipe PIN yako akaunti imefungwa tuma haraka", kampuni:"CRDB", niUtapeli:true},
@@ -165,34 +168,39 @@ $("angaliaBtn").addEventListener("click", async () => {
  const message = $("msgBox").value.trim();
  const company = $("kampuni").value;
  const out = $("matokeo");
+ const aiBox = $("aiBox");
  if (!message) { out.textContent = "Tafadhali weka ujumbe kwanza."; return; }
- out.textContent = "🧠 AI inachunguza ujumbe wako...";
+ aiBox.style.display = "block";
+ aiBox.style.background = "#fef9c3";
+ aiBox.textContent = "🧠 AI inachunguza ujumbe wako...";
+ // Kwanza onyesha mfumo wa ndani mara moja
+ analyzeMessage();
  try {
-  const response = await fetch("https://pingautapeli-ai.fsai45389.workers.dev", {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
+  const response = await fetch(WORKER_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, company })
+    body: JSON.stringify({ message, company }),
+    signal: controller.signal
   });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "AI haijapatikana.");
+  clearTimeout(timeout);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || ("Worker kosa: " + response.status));
   if (data.result) {
-    out.textContent = "🧠 MATOKEO YA AI:\n\n" + data.result;
-    out.style.background = "#dbeafe";
+    aiBox.style.background = "#dbeafe";
+    aiBox.textContent = "🧠 MATOKEO YA AI:\n\n" + data.result;
     return;
   }
   if (data.score !== undefined) {
-    out.textContent = "🧠 MATOKEO YA AI:\n\nHatari: " + data.risk + " (" + data.score + "/100)\nSababu: " + (data.sababu || "") + "\nUshauri: " + (data.ushauri || "");
-    out.style.background = "#dbeafe";
+    aiBox.style.background = "#dbeafe";
+    aiBox.textContent = "🧠 MATOKEO YA AI:\n\nHatari: " + data.risk + " (" + data.score + "/100)\nSababu: " + (data.sababu || "") + "\nUshauri: " + (data.ushauri || "");
     return;
   }
   throw new Error("Jibu la AI halikueleweka.");
  } catch (error) {
-  analyzeMessage();
-  const note = document.createElement("p");
-  note.textContent = "(AI haikupatikana, matokeo ya mfumo wa ndani)";
-  note.style.fontSize = "12px";
-  note.style.color = "#64748b";
-  out.prepend(note);
+  aiBox.style.background = "#fecaca";
+  aiBox.textContent = "⚠️ AI haikufanya kazi.\nKosa halisi: " + error.message + "\n\nChini ni matokeo ya mfumo wa ndani (bila AI). Kama kosa ni GROQ_API_KEY, ingia Cloudflare > Settings > Variables and Secrets > weka Secret > Deploy tena.";
  }
 });
 $("halisiBtn").addEventListener("click", () => trainModel(false));
