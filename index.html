@@ -18,12 +18,8 @@ textarea { min-height: 110px; }
 button { width: 100%; padding: 14px; border: none; border-radius: 10px; margin: 6px 0; font-weight: bold; font-size: 15px; cursor: pointer; }
 button:active { transform: scale(.98); }
 #angaliaBtn { background: #2563eb; color: white; }
-#halisiBtn { background: #16a34a; color: white; }
-#utapeliBtn { background: #dc2626; color: white; }
 #matokeo { padding: 16px; border-radius: 10px; margin-top: 12px; background: #e2e8f0; text-align: left; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
 #aiBox { padding: 16px; border-radius: 10px; margin-top: 12px; background: #dbeafe; text-align: left; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; display: none; }
-#trainStatus { background: #fef9c3; padding: 10px; border-radius: 10px; font-size: 13px; }
-h3 { margin-top: 25px; }
 .small { font-size: 12px; color: #64748b; }
 </style>
 </head>
@@ -31,7 +27,6 @@ h3 { margin-top: 25px; }
 <div class="box">
 <h1>🧠 PINGAUTAPELI</h1>
 <p><strong>FRAUD DETECTION SYSTEM V7</strong></p>
-<div id="trainStatus">Inapakia mafunzo...</div>
 <select id="kampuni">
 <option value="Vodacom">Vodacom / M-Pesa</option>
 <option value="Airtel">Airtel</option>
@@ -50,41 +45,38 @@ h3 { margin-top: 25px; }
 <div id="aiBox"></div>
 <div id="matokeo">Matokeo ya uchunguzi yataonekana hapa.</div>
 <p class="small">Matokeo ni tathmini ya viashiria vya utapeli, si uthibitisho wa mwisho.</p>
-<hr>
-<h3>📚 FUNDISHA MFUMO</h3>
-<p>Weka mfano wa ujumbe ili mfumo ujifunze.</p>
-<textarea id="fundishaBox" placeholder="Bandika ujumbe wa mfano hapa..."></textarea>
-<button id="halisiBtn">✅ UJUMBE HALISI</button>
-<button id="utapeliBtn">🚨 UJUMBE WA UTAPELI</button>
-<p id="trainStatus2" class="small">Mifano yako itahifadhiwa kwenye kifaa hiki.</p>
 </div>
 <script>
 "use strict";
 const WORKER_URL = "https://pingautapeli-ai.fsai45389.workers.dev";
-const trainingKey = "pingautapeli_training_v7";
 const defaultTraining = [
- {text:"Nipe PIN yako akaunti imefungwa tuma haraka", kampuni:"CRDB", niUtapeli:true},
- {text:"Akaunti yako imefungwa bonyeza link kuthibitisha", kampuni:"Vodacom", niUtapeli:true},
- {text:"Umeshinda milioni 5 tuma namba yako ya siri", kampuni:"Airtel", niUtapeli:true},
- {text:"Tuma pesa ili ufungue akaunti yako", kampuni:"Tigo", niUtapeli:true},
- {text:"PIN yako imeisha muda tuma mpya sasa", kampuni:"NMB", niUtapeli:true},
- {text:"Pesa ulizotuma zimepokelewa asante", kampuni:"Vodacom", niUtapeli:false},
- {text:"Umefanikiwa kulipia kifurushi chako asante", kampuni:"Airtel", niUtapeli:false},
- {text:"CRDB akaunti yako imepokea malipo", kampuni:"CRDB", niUtapeli:false},
- {text:"NMB taarifa ya miamala yako iko tayari", kampuni:"NMB", niUtapeli:false}
+ {text:"Nipe PIN yako akaunti imefungwa tuma haraka", niUtapeli:true},
+ {text:"Akaunti yako imefungwa bonyeza link kuthibitisha", niUtapeli:true},
+ {text:"Umeshinda milioni 5 tuma namba yako ya siri", niUtapeli:true},
+ {text:"Tuma pesa ili ufungue akaunti yako", niUtapeli:true},
+ {text:"PIN yako imeisha muda tuma mpya sasa", niUtapeli:true},
+ {text:"Pesa ulizotuma zimepokelewa asante", niUtapeli:false},
+ {text:"Umefanikiwa kulipia kifurushi chako asante", niUtapeli:false},
+ {text:"CRDB akaunti yako imepokea malipo", niUtapeli:false},
+ {text:"NMB taarifa ya miamala yako iko tayari", niUtapeli:false}
 ];
-let userTraining = [];
-try {
- const saved = JSON.parse(localStorage.getItem(trainingKey) || "[]");
- if (Array.isArray(saved)) userTraining = saved;
-} catch(e) {}
-const trainingData = () => [...defaultTraining, ...userTraining];
 const $ = id => document.getElementById(id);
+
+// HII NDIO INAONDOA NYOTA NYOTA ** NA # NA __ KUTOKA KWA JIBU LA AI
+function cleanAIText(text) {
+  return text
+    .replace(/\*\*/g, "")
+    .replace(/__/g, "")
+    .replace(/^###\s*/gm, "")
+    .replace(/^##\s*/gm, "")
+    .replace(/^#\s*/gm, "")
+    .replace(/^\*\s*/gm, "- ")
+    .replace(/^\s*-\s*\*\*/gm, "- ")
+    .trim();
+}
+
 function normalize(text) {
  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
-}
-function updateStatus() {
- $("trainStatus").textContent = "📚 Mifano ya mafunzo: " + trainingData().length;
 }
 function similarity(a, b) {
  const wordsA = new Set(normalize(a).split(" ").filter(w => w.length > 2));
@@ -114,7 +106,7 @@ function analyzeMessage() {
  const links = original.match(/https?:\/\/[^\s]+|www\.[^\s]+/gi) || [];
  if (links.length) { risk += 15; reasons.push("Ujumbe una kiungo cha tovuti. Kihakiki kabla ya kukifungua."); }
  let bestMatch = null; let bestScore = 0;
- for (const item of trainingData()) {
+ for (const item of defaultTraining) {
   const score = similarity(msg, item.text);
   if (score > bestScore) { bestScore = score; bestMatch = item; }
  }
@@ -150,20 +142,6 @@ function analyzeMessage() {
   out.append(match);
  }
 }
-function trainModel(isFraud) {
- const txt = $("fundishaBox").value.trim();
- const company = $("kampuni").value;
- if (!txt) { alert("Weka ujumbe wa kufundishia kwanza."); return; }
- if (userTraining.length >= 500) { alert("Umefikia kikomo cha mifano 500 kwenye kifaa hiki."); return; }
- const item = { text:txt, kampuni:company, niUtapeli:isFraud };
- userTraining.push(item);
- try { localStorage.setItem(trainingKey, JSON.stringify(userTraining)); }
- catch(e) { userTraining.pop(); alert("Imeshindikana kuhifadhi mafunzo."); return; }
- updateStatus();
- $("fundishaBox").value = "";
- $("trainStatus2").textContent = "Mafunzo yamehifadhiwa. Jumla ya mifano yako: " + userTraining.length;
- alert("Mafunzo yamehifadhiwa!");
-}
 $("angaliaBtn").addEventListener("click", async () => {
  const message = $("msgBox").value.trim();
  const company = $("kampuni").value;
@@ -173,7 +151,6 @@ $("angaliaBtn").addEventListener("click", async () => {
  aiBox.style.display = "block";
  aiBox.style.background = "#fef9c3";
  aiBox.textContent = "🧠 AI inachunguza ujumbe wako...";
- // Kwanza onyesha mfumo wa ndani mara moja
  analyzeMessage();
  try {
   const controller = new AbortController();
@@ -189,23 +166,20 @@ $("angaliaBtn").addEventListener("click", async () => {
   if (!response.ok) throw new Error(data.error || ("Worker kosa: " + response.status));
   if (data.result) {
     aiBox.style.background = "#dbeafe";
-    aiBox.textContent = "🧠 MATOKEO YA AI:\n\n" + data.result;
+    aiBox.textContent = "🧠 MATOKEO YA AI:\n\n" + cleanAIText(data.result);
     return;
   }
   if (data.score !== undefined) {
     aiBox.style.background = "#dbeafe";
-    aiBox.textContent = "🧠 MATOKEO YA AI:\n\nHatari: " + data.risk + " (" + data.score + "/100)\nSababu: " + (data.sababu || "") + "\nUshauri: " + (data.ushauri || "");
+    aiBox.textContent = "🧠 MATOKEO YA AI:\n\nHatari: " + data.risk + " (" + data.score + "/100)\nSababu: " + cleanAIText(data.sababu || "") + "\nUshauri: " + cleanAIText(data.ushauri || "");
     return;
   }
   throw new Error("Jibu la AI halikueleweka.");
  } catch (error) {
   aiBox.style.background = "#fecaca";
-  aiBox.textContent = "⚠️ AI haikufanya kazi.\nKosa halisi: " + error.message + "\n\nChini ni matokeo ya mfumo wa ndani (bila AI). Kama kosa ni GROQ_API_KEY, ingia Cloudflare > Settings > Variables and Secrets > weka Secret > Deploy tena.";
+  aiBox.textContent = "⚠️ AI haikufanya kazi.\nKosa halisi: " + error.message;
  }
 });
-$("halisiBtn").addEventListener("click", () => trainModel(false));
-$("utapeliBtn").addEventListener("click", () => trainModel(true));
-updateStatus();
 if ("serviceWorker" in navigator) {
  window.addEventListener("load", () => {
   navigator.serviceWorker.register("./sw.js").catch(error => console.log("Service Worker:", error));
